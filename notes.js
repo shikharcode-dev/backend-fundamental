@@ -1,205 +1,168 @@
-/*
-CLIENT - SERVER - DATABASE ARCHITECTURE
-=======================================
+// ============================================
+// CRUD APPLICATION - BACKEND ROUTES EXPLANATION
+// ============================================
 
-1. Client
-	 The client is the user interface, for example a browser, mobile app, or
-	 Postman. It sends an HTTP request to the server and displays the response.
+// WHAT IS CRUD?
+// CRUD stands for Create, Read, Update, Delete - the four basic operations for managing data
+// - CREATE: Add new data to the database
+// - READ: Retrieve/fetch data from the database
+// - UPDATE: Modify existing data in the database
+// - DELETE: Remove data from the database
 
-2. Server
-	 The server contains the backend rules. It receives a request, validates the
-	 data, performs the required operation, and sends an HTTP response.
-	 Express.js is commonly used to create this server in Node.js.
+// ============================================
+// BACKEND ROUTES STRUCTURE
+// ============================================
 
-3. Database
-	 The database stores data permanently. MongoDB stores documents in
-	 collections. In this example, the `notes` collection stores note documents.
+// Example: User Management CRUD Operations
 
-REQUEST FLOW
-------------
-Client/Postman
-			|  POST /notes { title, description }
-			v
-Express route/controller
-			|  Note.create(data)
-			v
-Mongoose model
-			|  validates data and talks to MongoDB
-			v
-MongoDB
-			|  saved document
-			v
-Server returns JSON response to the client
+// 1. CREATE - POST Request
+// Route: POST /api/users
+// Purpose: Create a new user in the database
+// Example:
+// router.post('/users', async (req, res) => {
+//   try {
+//     const newUser = new User({
+//       name: req.body.name,
+//       email: req.body.email,
+//       password: req.body.password
+//     });
+//     const savedUser = await newUser.save();
+//     res.status(201).json(savedUser);
+//   } catch (error) {
+//     res.status(400).json({ message: error.message });
+//   }
+// });
 
+// 2. READ - GET Request
+// Route: GET /api/users (Get all users)
+// Route: GET /api/users/:id (Get single user by ID)
+// Purpose: Retrieve user data from the database
+// Example:
+// // Get all users
+// router.get('/users', async (req, res) => {
+//   try {
+//     const users = await User.find();
+//     res.status(200).json(users);
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// });
+//
+// // Get single user by ID
+// router.get('/users/:id', async (req, res) => {
+//   try {
+//     const user = await User.findById(req.params.id);
+//     if (!user) return res.status(404).json({ message: 'User not found' });
+//     res.status(200).json(user);
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// });
 
-MONGOOSE
-========
-Mongoose is an ODM (Object Document Mapper) for MongoDB and Node.js. It helps
-us connect to MongoDB, define the shape of documents, validate input, and use
-JavaScript methods such as Note.find() and Note.create().
+// 3. UPDATE - PUT/PATCH Request
+// Route: PUT /api/users/:id
+// Purpose: Update existing user data in the database
+// Example:
+// router.put('/users/:id', async (req, res) => {
+//   try {
+//     const updatedUser = await User.findByIdAndUpdate(
+//       req.params.id,
+//       {
+//         name: req.body.name,
+//         email: req.body.email,
+//         password: req.body.password
+//       },
+//       { new: true } // Returns the updated document
+//     );
+//     if (!updatedUser) return res.status(404).json({ message: 'User not found' });
+//     res.status(200).json(updatedUser);
+//   } catch (error) {
+//     res.status(400).json({ message: error.message });
+//   }
+// });
 
-SETUP
------
-Run these commands in the project folder:
+// 4. DELETE - DELETE Request
+// Route: DELETE /api/users/:id
+// Purpose: Remove user data from the database
+// Example:
+// router.delete('/users/:id', async (req, res) => {
+//   try {
+//     const deletedUser = await User.findByIdAndDelete(req.params.id);
+//     if (!deletedUser) return res.status(404).json({ message: 'User not found' });
+//     res.status(200).json({ message: 'User deleted successfully' });
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// });
 
-	npm init -y
-	npm install express mongoose
+// ============================================
+// .ENV FILE - ENVIRONMENT VARIABLES
+// ============================================
 
-Create a MongoDB database locally or create a MongoDB Atlas cluster. A typical
-connection string is:
+// WHAT IS .ENV FILE?
+// - A file that stores sensitive configuration data and environment variables
+// - Keeps sensitive information like database credentials, API keys, and passwords secure
+// - Should NEVER be committed to version control (add to .gitignore)
 
-	mongodb://127.0.0.1:27017/notes_db
+// WHY USE .ENV FOR MONGOOSE/MONGODB?
+// - Protects your MongoDB connection string (contains username, password, database name)
+// - Prevents exposing sensitive credentials in your source code
+// - Allows different configurations for development, testing, and production environments
+// - Makes it easy to change credentials without modifying code
 
-Never publish a real database username or password. Store the connection string
-in an environment variable, for example MONGO_URI.
+// HOW TO USE .ENV FILE:
 
+// Step 1: Install dotenv package
+// npm install dotenv
 
-SCHEMA AND MODEL
-===============
-Schema:
-	A schema describes the fields, data types, and rules for a MongoDB document.
+// Step 2: Create .env file in root directory
+// Example .env file content:
+// MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/databasename
+// PORT=5000
+// JWT_SECRET=your_secret_key_here
 
-Model:
-	A model is created from a schema. It gives us methods to read and write the
-	corresponding MongoDB collection.
+// Step 3: Load environment variables in your main file (server.js or app.js)
+// require('dotenv').config();
 
-Example Note schema:
+// Step 4: Access environment variables in your code
+// const mongoose = require('mongoose');
+// mongoose.connect(process.env.MONGO_URI, {
+//   useNewUrlParser: true,
+//   useUnifiedTopology: true
+// })
+// .then(() => console.log('MongoDB connected successfully'))
+// .catch((err) => console.log('MongoDB connection error:', err));
 
-	const noteSchema = new mongoose.Schema({
-		title: {
-			type: String,
-			required: true,
-			trim: true,
-		},
-		description: {
-			type: String,
-			required: true,
-			trim: true,
-		},
-	}, { timestamps: true });
+// Step 5: Add .env to .gitignore
+// Create or edit .gitignore file and add:
+// .env
+// node_modules/
 
-	const Note = mongoose.model('Note', noteSchema);
+// SECURITY BENEFITS OF .ENV:
+// 1. Credentials are not visible in source code
+// 2. Different team members can use their own credentials
+// 3. Easy to rotate/change credentials without code changes
+// 4. Prevents accidental exposure on GitHub or other repositories
+// 5. Separates configuration from code (best practice)
 
-Meaning:
-	- `title` must be a String and cannot be missing.
-	- `description` must be a String and cannot be missing.
-	- `trim: true` removes extra spaces at the beginning and end.
-	- `timestamps: true` automatically adds `createdAt` and `updatedAt`.
-	- Mongoose normally creates a MongoDB collection named `notes`.
-	- MongoDB also gives each document an `_id` automatically.
-
-The schema is not the same as a SQL table definition. MongoDB is document-based,
-but the schema still provides useful validation and consistency in the app.
-
-
-COMPLETE SERVER EXAMPLE
-=======================
-Put this code in `server.js`:
-
-	const express = require('express');
-	const mongoose = require('mongoose');
-
-	const app = express();
-	app.use(express.json());
-
-	const noteSchema = new mongoose.Schema({
-		title: { type: String, required: true, trim: true },
-		description: { type: String, required: true, trim: true },
-	}, { timestamps: true });
-
-	const Note = mongoose.model('Note', noteSchema);
-
-	app.get('/notes', async (req, res) => {
-		const notes = await Note.find().sort({ createdAt: -1 });
-		res.json(notes);
-	});
-
-	app.post('/notes', async (req, res) => {
-		try {
-			const note = await Note.create({
-				title: req.body.title,
-				description: req.body.description,
-			});
-			res.status(201).json(note);
-		} catch (error) {
-			res.status(400).json({ message: error.message });
-		}
-	});
-
-	async function startServer() {
-		await mongoose.connect(process.env.MONGO_URI ||
-			'mongodb://127.0.0.1:27017/notes_db');
-		app.listen(3000, () => {
-			console.log('Server running at http://localhost:3000');
-		});
-	}
-
-	startServer().catch((error) => {
-		console.error('Startup failed:', error.message);
-	});
-
-HOW THIS CODE WORKS
--------------------
-	- `express.json()` converts incoming JSON into `req.body`.
-	- `mongoose.connect()` opens the connection to MongoDB.
-	- `POST /notes` reads title and description from the request body.
-	- `Note.create()` validates the fields and saves a document.
-	- `GET /notes` reads all saved notes from MongoDB.
-	- `201` means a resource was created; `400` means invalid input.
-	- `async/await` waits for database operations to finish.
-
-
-POSTMAN: CREATE A NOTE
-======================
-1. Start MongoDB, then start the server:
-
-		 node server.js
-
-2. Open Postman and create a new request.
-3. Select method `POST`.
-4. Enter URL: `http://localhost:3000/notes`.
-5. Open Body -> raw -> choose `JSON`.
-6. Enter:
-
-		 {
-			 "title": "Learn Mongoose",
-			 "description": "Mongoose connects Node.js to MongoDB."
-		 }
-
-7. Press Send. A successful response has status `201` and looks like:
-
-		 {
-			 "_id": "generated-by-mongodb",
-			 "title": "Learn Mongoose",
-			 "description": "Mongoose connects Node.js to MongoDB.",
-			 "createdAt": "generated-by-mongoose",
-			 "updatedAt": "generated-by-mongoose"
-		 }
-
-
-POSTMAN: READ ALL NOTES
-=======================
-1. Select method `GET`.
-2. Enter `http://localhost:3000/notes`.
-3. Press Send.
-4. The response is an array containing the notes saved in MongoDB.
-
-Example response:
-
-	[
-		{
-			"_id": "...",
-			"title": "Learn Mongoose",
-			"description": "Mongoose connects Node.js to MongoDB."
-		}
-	]
-
-
-COMMON PROBLEMS
-===============
-	- `ECONNREFUSED`: MongoDB is not running, or the URI/port is incorrect.
-	- `req.body` is undefined: add `app.use(express.json())` before the routes.
-	- Validation error: title or description is missing, empty, or the wrong type.
-	- Atlas connection failure: check network access and database credentials.
-	- Start the database connection before accepting requests.
-*/
+// EXAMPLE COMPLETE SETUP:
+// // server.js
+// require('dotenv').config();
+// const express = require('express');
+// const mongoose = require('mongoose');
+//
+// const app = express();
+// app.use(express.json());
+//
+// // Connect to MongoDB using environment variable
+// mongoose.connect(process.env.MONGO_URI)
+//   .then(() => console.log('Database connected'))
+//   .catch(err => console.log(err));
+//
+// // Import routes
+// const userRoutes = require('./routes/userRoutes');
+// app.use('/api', userRoutes);
+//
+// // Start server
+// const PORT = process.env.PORT || 5000;
+// app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
